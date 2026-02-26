@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Word Odyssey — A Silk Road Language Explorer</title>
+  <style>
+    :root{
+      --bg:#0f1226;
+      --bg2:#1a1f3a;
+      --card:#171b34cc;
+      --ink:#e9edff;
+      --muted:#aab2d6;
+      --accent:#7be0ff;
+      --accent2:#ffd27b;
+      --good:#6cf0a9;
+      --bad:#ff8e8e;
+      --ring:0 0 0 2px #7be0ff66;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      color:var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(1200px 500px at 10% -10%, #2b3f8f55, transparent),
+        radial-gradient(900px 500px at 90% 0%, #7b2bb055, transparent),
+        linear-gradient(160deg,var(--bg),var(--bg2));
+      min-height:100dvh;
+      line-height:1.45;
+    }
+    .wrap{max-width:1100px;margin:0 auto;padding:20px 14px 60px}
+    .hero{
+      padding:22px 14px;
+      border-radius:20px;
+      background:linear-gradient(135deg,#1f2752cc,#2b1c4acc);
+      border:1px solid #ffffff22;
+      box-shadow:0 18px 45px #00000044;
+    }
+    h1{font-size:clamp(1.5rem,4vw,2.5rem);margin:0 0 8px}
+    .sub{color:var(--muted);margin:0}
+    .grid{display:grid;gap:14px;margin-top:16px}
+    @media(min-width:900px){.grid{grid-template-columns:1.2fr .8fr}}
+    .card{
+      background:var(--card);
+      border:1px solid #ffffff1c;
+      border-radius:18px;
+      padding:14px;
+      backdrop-filter: blur(6px);
+      box-shadow:0 10px 30px #00000030;
+    }
+    h2{font-size:1.15rem;margin:0 0 10px}
+    .word-pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+    .pill{
+      border:1px solid #ffffff28;
+      background:#ffffff10;
+      color:var(--ink);
+      padding:7px 10px;
+      border-radius:999px;
+      font-size:.92rem;
+      cursor:pointer;
+      transition:.2s transform,.2s background;
+    }
+    .pill:hover{transform:translateY(-1px);background:#ffffff22}
+    .pill.active{background:linear-gradient(90deg,#7be0ff40,#ffd27b40);border-color:#ffffff55}
+    .map{
+      background:linear-gradient(180deg,#0d1738,#101733);
+      border:1px solid #ffffff20;
+      border-radius:14px;
+      padding:8px;
+      overflow:hidden;
+    }
+    svg{width:100%;height:auto;display:block}
+    .node{fill:#ffd27b;stroke:#101733;stroke-width:2}
+    .nlabel{font-size:10px;fill:#dbe4ff;paint-order:stroke;stroke:#101733;stroke-width:2}
+    .trail{fill:none;stroke:#7be0ff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px #7be0ff88)}
+    .facts{display:grid;gap:8px;margin-top:10px}
+    .fact{background:#ffffff0d;border:1px solid #ffffff1f;border-radius:12px;padding:8px 10px}
+    .k{font-size:.78rem;color:var(--muted)}
+    .v{font-weight:600}
+
+    .quiz-q{font-size:1rem;margin:8px 0 10px}
+    .choices{display:grid;gap:8px}
+    .choice{
+      border:1px solid #ffffff2a;
+      background:#ffffff12;
+      border-radius:12px;
+      color:var(--ink);
+      padding:10px;
+      text-align:left;
+      cursor:pointer;
+    }
+    .choice:hover{background:#ffffff20}
+    .choice:focus-visible,.pill:focus-visible,input:focus-visible{outline:none;box-shadow:var(--ring)}
+    .status{min-height:24px;color:var(--muted);margin-top:8px;font-size:.93rem}
+    .meter{height:8px;background:#ffffff1b;border-radius:999px;overflow:hidden;margin-top:8px}
+    .bar{height:100%;width:0;background:linear-gradient(90deg,#7be0ff,#6cf0a9);transition:width .4s ease}
+
+    .sliders{display:grid;gap:10px}
+    .row{display:grid;grid-template-columns:80px 1fr 36px;align-items:center;gap:10px}
+    input[type=range]{width:100%}
+    .mantra{margin-top:10px;padding:12px;border-radius:12px;background:#ffffff10;border:1px solid #ffffff22;font-size:1rem}
+    .mini{font-size:.82rem;color:var(--muted)}
+
+    .footer{margin-top:14px;color:var(--muted);font-size:.84rem;text-align:center}
+    .pulse{animation:pulse 1s ease}
+    @keyframes pulse{0%{transform:scale(1)}30%{transform:scale(1.03)}100%{transform:scale(1)}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h1>Word Odyssey 🌍</h1>
+      <p class="sub">Trace how ideas and words traveled the Silk Road — then test your intuition and build a philosophy blend.</p>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <h2>1) Language Routes Explorer</h2>
+        <div class="word-pills" id="wordPills"></div>
+        <div class="map">
+          <svg viewBox="0 0 640 320" aria-label="Silk road inspired route map">
+            <defs>
+              <linearGradient id="sea" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#18306c"/>
+                <stop offset="100%" stop-color="#101a3d"/>
+              </linearGradient>
+              <linearGradient id="land" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#365b4f"/>
+                <stop offset="100%" stop-color="#6d6a3e"/>
+              </linearGradient>
+            </defs>
+            <rect x="0" y="0" width="640" height="320" fill="url(#sea)"/>
+            <path d="M25 200 C120 120 160 125 220 140 C280 155 360 105 455 135 C550 165 605 150 620 145 L620 275 L20 275 Z" fill="url(#land)" opacity=".35"/>
+            <path id="trail" class="trail" d="" stroke-dasharray="8 8"/>
+            <g id="nodes"></g>
+          </svg>
+        </div>
+        <div class="facts">
+          <div class="fact"><div class="k">Selected word</div><div class="v" id="wordTitle">—</div></div>
+          <div class="fact"><div class="k">Route</div><div class="v" id="routeText">—</div></div>
+          <div class="fact"><div class="k">Surprise</div><div class="v" id="factText">—</div></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>2) Quick Origin Quiz</h2>
+        <div class="mini">Guess where each modern word most directly entered English from.</div>
+        <div class="quiz-q" id="quizQ">Loading question…</div>
+        <div class="choices" id="choices"></div>
+        <div class="status" id="quizStatus"></div>
+        <div class="meter"><div class="bar" id="quizBar"></div></div>
+      </section>
+
+      <section class="card">
+        <h2>3) Philosophy Mixer (Stoic × Buddhist × Sufi)</h2>
+        <div class="mini">Tune each tradition and generate a short practice line for your day.</div>
+        <div class="sliders">
+          <div class="row"><label for="stoic">Stoic</label><input id="stoic" type="range" min="0" max="100" value="35"><span id="stoicV">35</span></div>
+          <div class="row"><label for="budd">Buddhist</label><input id="budd" type="range" min="0" max="100" value="40"><span id="buddV">40</span></div>
+          <div class="row"><label for="sufi">Sufi</label><input id="sufi" type="range" min="0" max="100" value="25"><span id="sufiV">25</span></div>
+        </div>
+        <div class="mantra" id="mantra"></div>
+      </section>
+
+      <section class="card">
+        <h2>Why this matters</h2>
+        <p class="sub">Languages carry trade, conquest, migration, poetry, and prayer. A single word can preserve an entire route across centuries.</p>
+      </section>
+    </div>
+
+    <div class="footer">Made as a single-file mobile web app • tap around and explore</div>
+  </div>
+
+  <script>
+    const routes = [
+      {
+        word:'Checkmate',
+        chain:[
+          {name:'Sanskrit',form:'shah',x:155,y:200},
+          {name:'Persian',form:'shah mat',x:250,y:182},
+          {name:'Arabic',form:'ash-shatranj',x:325,y:195},
+          {name:'Spanish',form:'jaque mate',x:430,y:160},
+          {name:'English',form:'checkmate',x:520,y:130}
+        ],
+        fact:'The phrase originally meant “the king is helpless.” A chess term is a tiny fossil of empire routes.'
+      },
+      {
+        word:'Sugar',
+        chain:[
+          {name:'Sanskrit',form:'śarkarā',x:160,y:205},
+          {name:'Persian',form:'shakar',x:255,y:185},
+          {name:'Arabic',form:'sukkar',x:330,y:190},
+          {name:'Old French',form:'sucre',x:445,y:153},
+          {name:'English',form:'sugar',x:525,y:130}
+        ],
+        fact:'A kitchen staple carries an ancient Indo-Persian-Arabic path in its spelling.'
+      },
+      {
+        word:'Orange',
+        chain:[
+          {name:'Sanskrit',form:'nāraṅga',x:170,y:210},
+          {name:'Persian',form:'nārang',x:255,y:190},
+          {name:'Arabic',form:'nāranj',x:330,y:193},
+          {name:'Spanish',form:'naranja',x:435,y:165},
+          {name:'English',form:'orange',x:530,y:132}
+        ],
+        fact:'English likely lost the initial “n” by re-bracketing (“a norange” → “an orange”).'
+      },
+      {
+        word:'Zen',
+        chain:[
+          {name:'Sanskrit',form:'dhyāna',x:180,y:208},
+          {name:'Chinese',form:'chán',x:275,y:175},
+          {name:'Japanese',form:'zen',x:505,y:112},
+          {name:'English',form:'zen',x:560,y:128}
+        ],
+        fact:'A meditation term jumped scripts, sounds, and continents while keeping its contemplative core.'
+      },
+      {
+        word:'Coffee',
+        chain:[
+          {name:'Arabic',form:'qahwa',x:315,y:205},
+          {name:'Turkish',form:'kahve',x:375,y:180},
+          {name:'Italian',form:'caffè',x:442,y:158},
+          {name:'English',form:'coffee',x:525,y:130}
+        ],
+        fact:'Coffeehouse culture spread with the word itself — social technology before social media.'
+      }
+    ];
+
+    const pills = document.getElementById('wordPills');
+    const trail = document.getElementById('trail');
+    const nodes = document.getElementById('nodes');
+    const wordTitle = document.getElementById('wordTitle');
+    const routeText = document.getElementById('routeText');
+    const factText = document.getElementById('factText');
+
+    function polylinePath(chain){
+      return chain.map((p,i)=>`${i? 'L':'M'} ${p.x} ${p.y}`).join(' ');
+    }
+
+    function renderRoute(i){
+      const item = routes[i];
+      [...pills.children].forEach((b,idx)=>b.classList.toggle('active',idx===i));
+      trail.setAttribute('d', polylinePath(item.chain));
+      const len = trail.getTotalLength();
+      trail.style.strokeDasharray = `${len}`;
+      trail.style.strokeDashoffset = `${len}`;
+      requestAnimationFrame(()=>{
+        trail.style.transition = 'stroke-dashoffset 900ms ease';
+        trail.style.strokeDashoffset = '0';
+      });
+
+      nodes.innerHTML='';
+      item.chain.forEach(stop=>{
+        const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+        c.setAttribute('cx',stop.x); c.setAttribute('cy',stop.y); c.setAttribute('r',6); c.setAttribute('class','node');
+        const t = document.createElementNS('http://www.w3.org/2000/svg','text');
+        t.setAttribute('x',stop.x+8); t.setAttribute('y',stop.y-8); t.setAttribute('class','nlabel');
+        t.textContent = `${stop.name} (${stop.form})`;
+        nodes.appendChild(c); nodes.appendChild(t);
+      });
+
+      wordTitle.textContent = item.word;
+      routeText.textContent = item.chain.map(s=>s.name).join(' → ');
+      factText.textContent = item.fact;
+      factText.classList.remove('pulse');
+      void factText.offsetWidth;
+      factText.classList.add('pulse');
+    }
+
+    routes.forEach((r,idx)=>{
+      const b = document.createElement('button');
+      b.className='pill';
+      b.textContent=r.word;
+      b.onclick=()=>renderRoute(idx);
+      pills.appendChild(b);
+    });
+    renderRoute(0);
+
+    // Quiz
+    const quiz = [
+      {q:'“Algebra” entered English from which language most directly?', a:['Arabic','Greek','Persian'], correct:0},
+      {q:'“Robot” came into English from…', a:['Russian','Czech','German'], correct:1},
+      {q:'“Safari” came via Arabic + Swahili. Directly into English from…', a:['Swahili','Turkish','Hindi'], correct:0},
+      {q:'“Karma” entered English most directly from…', a:['Japanese','Sanskrit','Latin'], correct:1},
+      {q:'“Piano” came into English from…', a:['Italian','French','Arabic'], correct:0}
+    ];
+    let qi=0,score=0,answered=false;
+    const qq=document.getElementById('quizQ');
+    const choices=document.getElementById('choices');
+    const qs=document.getElementById('quizStatus');
+    const qb=document.getElementById('quizBar');
+
+    function renderQuiz(){
+      answered=false;
+      const item=quiz[qi];
+      qq.textContent=`${qi+1}/${quiz.length} — ${item.q}`;
+      choices.innerHTML='';
+      item.a.forEach((opt,idx)=>{
+        const btn=document.createElement('button');
+        btn.className='choice';
+        btn.textContent=opt;
+        btn.onclick=()=>answer(idx);
+        choices.appendChild(btn);
+      });
+      qb.style.width=`${(qi/quiz.length)*100}%`;
+    }
+
+    function answer(idx){
+      if(answered) return;
+      answered=true;
+      const item=quiz[qi];
+      const correct = idx===item.correct;
+      if(correct) score++;
+      qs.textContent = correct ? '✅ Nice. Correct.' : `❌ Not this time. Correct: ${item.a[item.correct]}`;
+      qs.style.color = correct ? 'var(--good)' : 'var(--bad)';
+      qb.style.width=`${((qi+1)/quiz.length)*100}%`;
+
+      setTimeout(()=>{
+        qi++;
+        if(qi<quiz.length){
+          qs.textContent='';
+          qs.style.color='var(--muted)';
+          renderQuiz();
+        }else{
+          qq.textContent='Quiz complete 🎉';
+          choices.innerHTML='';
+          const pct=Math.round((score/quiz.length)*100);
+          qs.style.color='var(--ink)';
+          qs.textContent=`Score: ${score}/${quiz.length} (${pct}%). ${pct>=80?'Language sleuth level: high.':'Not bad — your etymology instincts are warming up.'}`;
+        }
+      },900);
+    }
+    renderQuiz();
+
+    // Philosophy mixer
+    const stoic = document.getElementById('stoic');
+    const budd = document.getElementById('budd');
+    const sufi = document.getElementById('sufi');
+    const stoicV = document.getElementById('stoicV');
+    const buddV = document.getElementById('buddV');
+    const sufiV = document.getElementById('sufiV');
+    const mantra = document.getElementById('mantra');
+
+    const lines = {
+      stoic:[
+        'Focus on what you can control.',
+        'Treat obstacle as training.',
+        'Choose response over reaction.'
+      ],
+      buddh:[
+        'Notice craving, then soften the grip.',
+        'Breathe into impermanence.',
+        'Practice kind awareness right now.'
+      ],
+      sufi:[
+        'Polish the heart through remembrance.',
+        'Let love widen your attention.',
+        'Turn each step into devotion.'
+      ]
+    };
+
+    function pick(arr,seed){ return arr[seed % arr.length]; }
+    function updateMantra(){
+      const s=+stoic.value,b=+budd.value,u=+sufi.value;
+      stoicV.textContent=s; buddV.textContent=b; sufiV.textContent=u;
+      const total=Math.max(1,s+b+u);
+      const items=[
+        {k:'stoic',w:s/total},
+        {k:'buddh',w:b/total},
+        {k:'sufi',w:u/total}
+      ].sort((a,c)=>c.w-a.w);
+      const seed = s*3 + b*5 + u*7;
+      const first = pick(lines[items[0].k], seed);
+      const second = pick(lines[items[1].k], seed+2);
+      mantra.textContent = `${first} ${second}`;
+      mantra.classList.remove('pulse');
+      void mantra.offsetWidth;
+      mantra.classList.add('pulse');
+    }
+
+    [stoic,budd,sufi].forEach(el=>el.addEventListener('input',updateMantra));
+    updateMantra();
+  </script>
+</body>
+</html>
